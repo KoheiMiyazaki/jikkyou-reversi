@@ -2250,6 +2250,8 @@ class ReversiApp {
       btnRules: id('btn-rules'),
       btnSettings: id('btn-settings'),
 
+      boardStage: document.querySelector('.board-stage'),
+      mobileScoreboard: document.querySelector('.mobile-scoreboard'),
       boardFrame: id('board-frame'),
       boardGrid: id('board-grid'),
       fxBoardLayer: id('fx-board-layer'),
@@ -2348,9 +2350,64 @@ class ReversiApp {
     this.setupPWA();
     this.setupNetworkStatus();
     this.renderAll();
+    this.setupResponsiveBoardSizing();
 
     // If restored state is waiting on CPU's turn, schedule it cleanly
     this.maybeTriggerCpuTurn();
+  }
+
+  setupResponsiveBoardSizing() {
+    this._boardSizeRaf = 0;
+    const schedule = () => {
+      if (this._boardSizeRaf) return;
+      this._boardSizeRaf = requestAnimationFrame(() => {
+        this._boardSizeRaf = 0;
+        this.updateResponsiveBoardSize();
+      });
+    };
+
+    if (typeof ResizeObserver === 'function') {
+      this._boardResizeObserver = new ResizeObserver(schedule);
+      if (this.el.boardStage) this._boardResizeObserver.observe(this.el.boardStage);
+      if (this.el.mobileScoreboard) this._boardResizeObserver.observe(this.el.mobileScoreboard);
+      if (this.el.thumbBar) this._boardResizeObserver.observe(this.el.thumbBar);
+    }
+
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('orientationchange', schedule, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', schedule, { passive: true });
+    }
+
+    this.updateResponsiveBoardSize();
+  }
+
+  updateResponsiveBoardSize() {
+    const stage = this.el.boardStage;
+    const frame = this.el.boardFrame;
+    if (!stage || !frame) return;
+
+    const availW = stage.clientWidth;
+    const availH = stage.clientHeight;
+    if (availW <= 0 || availH <= 0) return;
+
+    const stageStyle = window.getComputedStyle(stage);
+    const gap = parseFloat(stageStyle.rowGap || stageStyle.gap || '8') || 0;
+
+    let maxH = availH;
+    const sb = this.el.mobileScoreboard;
+    if (sb && window.getComputedStyle(sb).display !== 'none') {
+      maxH -= sb.offsetHeight + gap;
+    }
+    const tb = this.el.thumbBar;
+    if (tb && window.getComputedStyle(tb).display !== 'none') {
+      maxH -= tb.offsetHeight + gap;
+    }
+
+    // Exact largest square that fills the available width or height with zero overflow
+    const size = Math.floor(Math.max(180, Math.min(availW, maxH)));
+    frame.style.setProperty('--board-size', `${size}px`);
+    this.fireFx?.resize?.();
   }
 
   buildBoardGrid() {

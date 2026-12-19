@@ -169,7 +169,7 @@ svg {
 }
 
 .top-bar-inner {
-  max-width: 1120px;
+  max-width: 1440px;
   height: 100%;
   margin: 0 auto;
   padding: 0 10px;
@@ -260,7 +260,7 @@ svg {
   min-height: 0;
   min-width: 0;
   width: 100%;
-  max-width: 1120px;
+  max-width: none;
   margin: 0 auto;
   padding: 8px 10px 10px;
   display: flex;
@@ -269,12 +269,13 @@ svg {
   overflow: hidden;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .workspace {
-    padding: 20px 24px 24px;
+    max-width: 1440px;
+    padding: 16px 24px 20px;
     display: grid;
-    grid-template-columns: minmax(460px, 1fr) 360px;
-    gap: 28px;
+    grid-template-columns: minmax(420px, 1fr) 340px;
+    gap: 24px;
     align-items: center;
   }
 }
@@ -295,17 +296,18 @@ svg {
   overflow: hidden;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .board-stage {
+    height: 100%;
     justify-content: center;
   }
 }
 
-/* Mobile compact score bar (hidden on desktop where side panel hosts full scoreboard) */
+/* Mobile & portrait-tablet scoreboard (hidden on wide landscape where side panel hosts full scoreboard) */
 .mobile-scoreboard {
   flex-shrink: 0;
   width: 100%;
-  max-width: 560px;
+  max-width: none;
   background-color: var(--surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -315,7 +317,7 @@ svg {
   gap: 6px;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .mobile-scoreboard {
     display: none;
   }
@@ -431,8 +433,10 @@ svg {
 .board-frame {
   position: relative;
   flex-shrink: 0;
-  width: min(560px, calc(100vw - 20px), calc(100dvh - 302px));
+  width: var(--board-size, min(calc(100vw - 20px), calc(100dvh - 302px)));
+  height: var(--board-size, auto);
   max-width: 100%;
+  max-height: 100%;
   padding: 8px;
   border-radius: 12px;
   background: var(--board-frame-bg);
@@ -443,9 +447,10 @@ svg {
     inset 0 -1px 4px rgba(0, 0, 0, 0.3);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .board-frame {
-    width: min(600px, 100%, calc(100dvh - 120px));
+    width: var(--board-size, min(100%, calc(100dvh - 104px)));
+    height: var(--board-size, auto);
     padding: 10px;
     border-radius: 14px;
   }
@@ -453,7 +458,8 @@ svg {
 
 .board-grid {
   position: relative;
-  flex: 1;
+  width: 100%;
+  height: 100%;
   aspect-ratio: 1 / 1;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
@@ -540,13 +546,15 @@ svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 52%;
+  height: 52%;
   min-width: 22px;
-  height: 22px;
+  min-height: 22px;
   padding: 0 3px;
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.2);
   color: rgba(255, 255, 255, 0.92);
-  font-size: 0.7rem;
+  font-size: clamp(0.6875rem, 2.2vmin, 1.125rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -715,7 +723,7 @@ svg {
 .thumb-bar {
   flex-shrink: 0;
   width: 100%;
-  max-width: 560px;
+  max-width: none;
   background-color: var(--surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
@@ -838,7 +846,7 @@ svg {
   min-width: 0;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .thumb-bar {
     display: none;
   }
@@ -917,11 +925,11 @@ svg {
   flex-direction: column;
   gap: 14px;
   width: 100%;
-  max-width: 560px;
+  max-width: none;
   margin: 0 auto;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .side-panel {
     max-width: none;
     max-height: 100%;
@@ -945,7 +953,7 @@ svg {
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .desktop-only {
     display: flex;
   }
@@ -1511,7 +1519,7 @@ svg {
   overflow: visible;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 960px) and (orientation: landscape) {
   .fx-board-layer {
     inset: 10px;
   }

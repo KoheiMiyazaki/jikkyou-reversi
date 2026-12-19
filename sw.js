@@ -7,7 +7,7 @@
  * - オフライン時のみキャッシュから返却して快適に動作させます。
  */
 
-const CACHE_VERSION = 'reversi-2tap-v2.2.4';
+const CACHE_VERSION = 'reversi-2tap-v2.2.5';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
