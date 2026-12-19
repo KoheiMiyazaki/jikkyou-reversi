@@ -1,0 +1,6 @@
+{
+  "name": "リバーシ - 2回タップ確定オセロ",
+  "description": "誤操作を防ぐ2回タップ確定操作に対応したオセロ（リバーシ）PWAアプリ。ひっくり返せる枚数を事前プレビューでき、CPU対戦（3段階）や2人対戦、1手戻す、戦績保存に対応しています。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

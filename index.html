@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>リバーシ - 2回タップ確定オセロ</title>
+    <meta
+      name="description"
+      content="誤操作を防ぐ2回タップ確定操作に対応したオセロ（リバーシ）PWAアプリ。ひっくり返せる枚数を事前プレビューでき、CPU対戦（3段階）や2人対戦、1手戻す、戦績保存に対応しています。"
+    />
+    <meta property="og:title" content="リバーシ - 2回タップ確定オセロ" />
+    <meta
+      property="og:description"
+      content="誤操作を防ぐ2回タップ確定操作に対応したオセロ（リバーシ）PWAアプリ。オフライン動作・戦績自動保存に対応。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- PWA & iOS Safari Meta -->
+    <meta name="theme-color" content="#145338" id="meta-theme-color" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="リバーシ" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <!-- apple-touch-icon は起動時にオンメモリCanvasでPNG生成して自動差し込みします -->
+    <link rel="apple-touch-icon" id="apple-touch-icon-link" href="./icon.svg" />
+
+    <!-- Fonts (offline safe: falls back cleanly to Japanese system fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="offline-banner" id="offline-banner" hidden>
+        オフラインでプレイ中（保存データを使用）
+      </div>
+
+      <!-- Header -->
+      <header class="top-bar">
+        <div class="top-bar-inner">
+          <div class="brand-wordmark">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24">
+                <rect width="24" height="24" rx="5" fill="#14583a" />
+                <circle cx="8.5" cy="8.5" r="3.4" fill="#f7f5ef" />
+                <circle cx="15.5" cy="8.5" r="3.4" fill="#15181a" />
+                <circle cx="8.5" cy="15.5" r="3.4" fill="#15181a" />
+                <circle cx="15.5" cy="15.5" r="3.4" fill="#f7f5ef" stroke="#f59e0b" stroke-width="1.2" />
+              </svg>
+            </span>
+            <span id="app-title">リバーシ</span>
+          </div>
+
+          <div class="top-actions">
+            <button
+              type="button"
+              class="icon-btn is-accent"
+              id="btn-install"
+              hidden
+              aria-label="アプリをインストール"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <span class="install-label">アプリ化</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-sound"
+              aria-label="効果音の切り替え"
+              title="効果音"
+            >
+              <span id="sound-icon-slot" aria-hidden="true"></span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-rules"
+              aria-label="ルールと操作方法"
+              title="ルール"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.7" />
+                <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-settings"
+              aria-label="設定を開く"
+              title="設定"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <line x1="4" y1="18" x2="20" y2="18" />
+                <circle cx="9" cy="6" r="2" fill="#f3f1eb" />
+                <circle cx="15" cy="12" r="2" fill="#f3f1eb" />
+                <circle cx="10" cy="18" r="2" fill="#f3f1eb" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <!-- Focal Anchor: Board Stage -->
+        <section class="board-stage" aria-label="オセロ盤面">
+          <!-- Mobile Scoreboard -->
+          <div class="mobile-scoreboard" aria-live="polite">
+            <div class="score-row">
+              <div class="score-side" id="m-score-black-box">
+                <span class="mini-disc is-black" aria-hidden="true"></span>
+                <div class="score-meta">
+                  <span class="score-role" id="m-label-black">あなた（黒）</span>
+                  <span class="score-value" id="m-score-black">2</span>
+                </div>
+              </div>
+
+              <div class="turn-center" id="m-turn-text">黒の番</div>
+
+              <div class="score-side is-right" id="m-score-white-box">
+                <span class="mini-disc is-white" aria-hidden="true"></span>
+                <div class="score-meta">
+                  <span class="score-role" id="m-label-white">CPU（白）</span>
+                  <span class="score-value" id="m-score-white">2</span>
+                </div>
+              </div>
+            </div>
+            <div class="ratio-track" aria-hidden="true">
+              <div class="ratio-black" id="m-ratio-black" style="width: 50%"></div>
+              <div class="ratio-white" id="m-ratio-white" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- 8x8 Board (clean, thin uniform border, zero coordinate labels) -->
+          <div class="board-frame" id="board-frame">
+            <div class="board-grid" id="board-grid" role="grid" aria-label="8×8のリバーシ盤"></div>
+            <div class="fx-board-layer" id="fx-board-layer" aria-hidden="true"></div>
+            <div class="pass-banner" id="pass-banner" role="status" aria-live="assertive" hidden></div>
+          </div>
+
+          <!-- Mobile Thumb-Zone Confirm & Undo Bar -->
+          <div class="thumb-bar" id="thumb-bar">
+            <div class="thumb-status-row">
+              <span class="thumb-status-text" id="m-status-text">開幕だ！中央を制するのはどっちだ！</span>
+            </div>
+
+            <div class="action-stack">
+              <div class="action-play-group" id="m-action-play">
+                <button type="button" class="btn btn-primary action-confirm-full" id="m-btn-confirm" disabled>ここに置く</button>
+                <div class="action-pair">
+                  <button type="button" class="btn btn-secondary" id="m-btn-cancel" disabled>とり消す</button>
+                  <button type="button" class="btn btn-subtle" id="m-btn-undo" disabled>一手もどす</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-green action-next-game" id="m-btn-next-game" hidden>次の対局へ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Desktop Focused Score & Confirm Panel -->
+        <aside class="side-panel desktop-only" aria-label="対局情報と操作">
+          <section class="panel-section" aria-live="polite">
+            <div class="panel-heading">
+              <span>スコアと手番</span>
+              <span class="tabular-nums" id="d-move-count">0手目</span>
+            </div>
+
+            <div class="desk-score-grid">
+              <div class="desk-score-box" id="d-score-black-box">
+                <div class="desk-score-head">
+                  <span class="desk-score-name">
+                    <span class="mini-disc is-black" aria-hidden="true"></span>
+                    <span id="d-label-black">あなた（黒）</span>
+                  </span>
+                  <span class="desk-turn-tag" id="d-turn-black" hidden>手番</span>
+                </div>
+                <span class="desk-score-num" id="d-score-black">2</span>
+              </div>
+
+              <div class="desk-score-box" id="d-score-white-box">
+                <div class="desk-score-head">
+                  <span class="desk-score-name">
+                    <span class="mini-disc is-white" aria-hidden="true"></span>
+                    <span id="d-label-white">CPU（白）</span>
+                  </span>
+                  <span class="desk-turn-tag" id="d-turn-white" hidden>手番</span>
+                </div>
+                <span class="desk-score-num" id="d-score-white">2</span>
+              </div>
+            </div>
+
+            <div class="ratio-track" aria-hidden="true">
+              <div class="ratio-black" id="d-ratio-black" style="width: 50%"></div>
+              <div class="ratio-white" id="d-ratio-white" style="width: 50%"></div>
+            </div>
+
+            <div class="desk-status-line">
+              <strong id="d-turn-summary">黒の番です</strong>
+              <span class="tabular-nums" id="d-legal-count">置けるマス 4</span>
+            </div>
+
+            <!-- 2-Tap Confirmation Box -->
+            <div class="desk-confirm-box" id="d-confirm-box">
+              <p class="desk-confirm-text" id="d-status-text">開幕だ！中央を制するのはどっちだ！</p>
+              <div class="action-stack">
+                <div class="action-play-group" id="d-action-play">
+                  <button type="button" class="btn btn-primary action-confirm-full" id="d-btn-confirm" disabled>ここに置く</button>
+                  <div class="action-pair">
+                    <button type="button" class="btn btn-secondary" id="d-btn-cancel" disabled>とり消す</button>
+                    <button type="button" class="btn btn-subtle" id="d-btn-undo" disabled>一手もどす</button>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-green action-next-game" id="d-btn-next-game" hidden>次の対局へ</button>
+              </div>
+            </div>
+          </section>
+
+          <p class="panel-hint-note">
+            新規対局・対戦モード・コンピュータの強さ・色・ヒント・戦績は右上の「設定」から変更できます。
+          </p>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Settings Modal (all game controls, options, hints, and CPU-only stats live here) -->
+    <div class="modal-backdrop" id="modal-settings" hidden role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-card modal-settings-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-settings-title">設定</h2>
+          <button type="button" class="modal-close" data-close-modal="modal-settings" aria-label="閉じる">✕</button>
+        </div>
+
+        <!-- New Game -->
+        <button type="button" class="btn btn-green" id="btn-new-game" style="width: 100%;">新規対局を始める</button>
+
+        <!-- Match Setup -->
+        <div class="settings-block">
+          <div class="control-group">
+            <span class="control-label">対戦モード</span>
+            <div class="segmented" id="mode-segmented" role="tablist" aria-label="対戦モード"></div>
+          </div>
+
+          <div class="control-group" id="cpu-level-group">
+            <span class="control-label">コンピュータの強さ</span>
+            <div class="segmented" id="level-segmented" role="tablist" aria-label="コンピュータの強さ"></div>
+          </div>
+
+          <div class="control-group" id="human-color-group">
+            <span class="control-label">1プレイヤーの色（変更すると新規対局）</span>
+            <div class="segmented" role="tablist" aria-label="1プレイヤーの色">
+              <button type="button" class="seg-btn" id="color-black-btn" data-color="1">黒（先手）</button>
+              <button type="button" class="seg-btn" id="color-white-btn" data-color="2">白（後手）</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Display & Sound -->
+        <div class="settings-block">
+          <div class="control-group">
+            <span class="control-label">盤面テーマ</span>
+            <div class="theme-grid" id="theme-grid"></div>
+          </div>
+
+          <div class="toggle-list">
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">ヒント表示</span>
+                <span class="toggle-desc">置けるマスに薄い印を表示します</span>
+              </div>
+              <button type="button" class="switch-btn" id="toggle-hints" role="switch" aria-checked="false" aria-label="ヒント表示"></button>
+            </div>
+
+            <div class="toggle-row" id="toggle-flip-row">
+              <div class="toggle-text">
+                <span class="toggle-title">裏返る枚数の表示</span>
+                <span class="toggle-desc">ヒント表示時にひっくり返る枚数を出します</span>
+              </div>
+              <button type="button" class="switch-btn" id="toggle-flip-count" role="switch" aria-checked="true" aria-label="裏返る枚数の表示"></button>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">効果音</span>
+                <span class="toggle-desc">選択音・着手音・勝利音を鳴らします</span>
+              </div>
+              <button type="button" class="switch-btn" id="toggle-sound" role="switch" aria-checked="true" aria-label="効果音"></button>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">実況ボイス</span>
+                <span class="toggle-desc">表示される実況セリフの音声を再生します</span>
+              </div>
+              <button type="button" class="switch-btn" id="toggle-voice" role="switch" aria-checked="true" aria-label="実況ボイス"></button>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">観客の歓声</span>
+                <span class="toggle-desc">対局の進行や角奪取・大量返しで会場が沸きます</span>
+              </div>
+              <button type="button" class="switch-btn" id="toggle-crowd" role="switch" aria-checked="false" aria-label="観客の歓声"></button>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">アニメーション演出</span>
+                <span class="toggle-desc">炎・火柱・天の光・逆転などの演出を表示します</span>
+              </div>
+              <button type="button" class="switch-btn" id="toggle-animations" role="switch" aria-checked="false" aria-label="アニメーション演出"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats (CPU only) -->
+        <div class="settings-block">
+          <div class="panel-heading">
+            <span>戦績</span>
+            <span class="stats-note-inline">CPU対戦時のみ記録</span>
+          </div>
+          <div class="stats-summary" id="stats-summary"></div>
+        </div>
+
+        <div class="modal-footer-meta">
+          <button type="button" class="danger-link" id="btn-reset-stats">戦績データをリセット</button>
+          <button type="button" class="btn btn-subtle btn-sm" id="btn-check-update">最新版を確認</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal-backdrop" id="modal-rules" hidden role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-rules-title">操作方法とルール</h2>
+          <button type="button" class="modal-close" data-close-modal="modal-rules" aria-label="閉じる">✕</button>
+        </div>
+        <div class="rule-list" id="rule-list"></div>
+        <button type="button" class="btn btn-green" data-close-modal="modal-rules">盤面に戻る</button>
+      </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="modal-backdrop" id="modal-result" hidden role="dialog" aria-modal="true" aria-labelledby="modal-result-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-result-title">対局終了</h2>
+          <button type="button" class="modal-close" data-close-modal="modal-result" aria-label="閉じる">✕</button>
+        </div>
+        <p class="result-headline" id="result-headline">黒の勝ち</p>
+        <p class="result-sub" id="result-sub" hidden></p>
+
+        <div class="result-score-grid">
+          <div class="result-side">
+            <span class="mini-disc is-black" aria-hidden="true"></span>
+            <span class="score-role" id="res-label-black">黒</span>
+            <span class="result-num" id="res-score-black">32</span>
+          </div>
+          <span class="result-vs">−</span>
+          <div class="result-side">
+            <span class="mini-disc is-white" aria-hidden="true"></span>
+            <span class="score-role" id="res-label-white">白</span>
+            <span class="result-num" id="res-score-white">32</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-result">盤面を見る</button>
+          <button type="button" class="btn btn-green" id="btn-play-again">もう一度対戦</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS Install Guide Modal -->
+    <div class="modal-backdrop" id="modal-ios-install" hidden role="dialog" aria-modal="true" aria-labelledby="modal-ios-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-ios-title">ホーム画面に追加</h2>
+          <button type="button" class="modal-close" data-close-modal="modal-ios-install" aria-label="閉じる">✕</button>
+        </div>
+        <div class="rule-list">
+          <div class="rule-item">
+            <h4>1. Safariの「共有」ボタンをタップ</h4>
+            <p>画面下部（または上部）にある四角から上矢印が出ているアイコンを押します。</p>
+          </div>
+          <div class="rule-item">
+            <h4>2. 「ホーム画面に追加」を選択</h4>
+            <p>メニューを下にスクロールし、「ホーム画面に追加」をタップして右上の「追加」を押すとアプリのように使えます。</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-green" data-close-modal="modal-ios-install">閉じる</button>
+      </div>
+    </div>
+
+    <canvas class="fx-flame-canvas" id="fx-flame-canvas" aria-hidden="true"></canvas>
+    <div class="fx-screen-layer" id="fx-screen-layer" aria-hidden="true"></div>
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="リバーシ">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b6b47"/>
+      <stop offset="100%" stop-color="#0d4029"/>
+    </linearGradient>
+    <radialGradient id="wood" cx="0.3" cy="0.2" r="0.9">
+      <stop offset="0%" stop-color="#8b5a2b"/>
+      <stop offset="100%" stop-color="#4e2e14"/>
+    </radialGradient>
+    <radialGradient id="blackDisc" cx="0.32" cy="0.28" r="0.72">
+      <stop offset="0%" stop-color="#4a4f55"/>
+      <stop offset="45%" stop-color="#1d2024"/>
+      <stop offset="100%" stop-color="#0a0c0e"/>
+    </radialGradient>
+    <radialGradient id="whiteDisc" cx="0.32" cy="0.28" r="0.72">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#f0efe9"/>
+      <stop offset="100%" stop-color="#c9c6bc"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed safe background for maskable icons -->
+  <rect width="512" height="512" rx="96" fill="url(#wood)"/>
+  <rect x="34" y="34" width="444" height="444" rx="56" fill="url(#bg)"/>
+
+  <!-- 2x2 center grid lines -->
+  <g stroke="rgba(6, 30, 18, 0.55)" stroke-width="6">
+    <line x1="256" y1="64" x2="256" y2="448"/>
+    <line x1="64" y1="256" x2="448" y2="256"/>
+  </g>
+  <rect x="64" y="64" width="384" height="384" rx="20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>
+
+  <!-- White disc top-left -->
+  <circle cx="164" cy="170" r="68" fill="rgba(0,0,0,0.28)"/>
+  <circle cx="164" cy="162" r="68" fill="url(#whiteDisc)"/>
+
+  <!-- Black disc top-right -->
+  <circle cx="348" cy="170" r="68" fill="rgba(0,0,0,0.34)"/>
+  <circle cx="348" cy="162" r="68" fill="url(#blackDisc)"/>
+
+  <!-- Black disc bottom-left -->
+  <circle cx="164" cy="354" r="68" fill="rgba(0,0,0,0.34)"/>
+  <circle cx="164" cy="346" r="68" fill="url(#blackDisc)"/>
+
+  <!-- White disc bottom-right -->
+  <circle cx="348" cy="354" r="68" fill="rgba(0,0,0,0.28)"/>
+  <circle cx="348" cy="346" r="68" fill="url(#whiteDisc)"/>
+</svg>
