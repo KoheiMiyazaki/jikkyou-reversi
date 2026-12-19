@@ -1,5 +1,5 @@
 /**
- * リバーシ（2回タップ確定オセロ） Service Worker
+ * 実況リバーシー Service Worker
  *
  * キャッシュクリーン更新戦略:
  * - コード更新時は CACHE_VERSION を変更することで古いキャッシュを完全破棄します。
@@ -7,7 +7,7 @@
  * - オフライン時のみキャッシュから返却して快適に動作させます。
  */
 
-const CACHE_VERSION = 'reversi-2tap-v2.2.3';
+const CACHE_VERSION = 'reversi-2tap-v2.2.4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

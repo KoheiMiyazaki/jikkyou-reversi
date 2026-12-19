@@ -10,7 +10,7 @@
 export const GAME_DATA = {
   app: {
     id: 'reversi-2tap',
-    title: 'リバーシ',
+    title: '実況リバーシー',
     subtitle: '2回タップ確定',
     storageKey: 'reversi_2tap_state_v1',
     statsKey: 'reversi_2tap_stats_v1',
